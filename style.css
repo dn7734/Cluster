@@ -558,3 +558,109 @@ input[type="range"] { width: 100%; accent-color: var(--accent-green); cursor: po
     }
 }
 
+/* ==========================================================================
+ * Мобільна адаптація блоків 1-2 (.container-wide), селектора WL та модального вікна
+ * Ізольовано тільки для index.html та <= 960px (десктоп і admin.html не змінюються)
+ * ========================================================================== */
+@media (max-width: 960px) {
+    .container-wide {
+        width: 100%;
+    }
+
+    .container-wide .card,
+    .container-wide .card-header > div,
+    .container-wide .calc-grid > div,
+    .container-wide .iib-overlayer,
+    .container-wide .iib-pillar,
+    .container-wide .stage-box,
+    .container-wide .slider-group,
+    .container-wide .market-accordion,
+    .container-wide .kpi-box,
+    .container-wide .benefit-card {
+        min-width: 0;
+        max-width: 100%;
+        overflow-wrap: break-word;
+        word-break: break-word;
+    }
+
+    .container-wide .iib-pillars,
+    .container-wide .stage-grid,
+    .container-wide .benefit-grid {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .container-wide .calc-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .container-wide .slider-header {
+        flex-wrap: wrap;
+        gap: 4px 8px;
+    }
+
+    .container-wide .market-grid {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .container-wide .market-grid label,
+    .container-wide .market-grid input {
+        min-width: 0;
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .container-wide .calc-table {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+}
+
+@media (max-width: 768px) {
+    .container-wide .kpi-row {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 640px) {
+    .wl-select {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .container-wide .card {
+        padding: 16px;
+    }
+
+    .container-wide .iib-pillars,
+    .container-wide .stage-grid,
+    .container-wide .benefit-grid,
+    .container-wide .market-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .container-wide .calc-table th,
+    .container-wide .calc-table td {
+        padding: 6px 7px;
+        font-size: 11px;
+    }
+
+    #grantModalWrapper {
+        padding: 12px;
+    }
+
+    .grant-modal-card {
+        padding: 16px;
+        max-width: 100%;
+    }
+
+    #grantModalBody > div:last-child {
+        flex-direction: column;
+        gap: 10px;
+        align-items: stretch !important;
+    }
+}
+
+
