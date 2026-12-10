@@ -407,3 +407,154 @@ input[type="range"] { width: 100%; accent-color: var(--accent-green); cursor: po
     border-radius: 6px;
     font-size: 13px;
 }
+
+/* ==========================================================================
+ * Мобільна адаптація секції 3 (.workspace: парсер ЄДРПОУ, паспорт, графіки)
+ * Ізольовано тільки в межах .workspace та <= 960px (десктоп і admin.html не змінюються)
+ * ========================================================================== */
+@media (max-width: 960px) {
+    .workspace {
+        grid-template-columns: minmax(0, 1fr);
+        width: 100%;
+    }
+
+    .workspace > section,
+    .workspace .card,
+    .workspace .card-header > div {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .workspace .card-title,
+    .workspace .card-subtitle {
+        overflow-wrap: break-word;
+        word-break: break-word;
+    }
+
+    .workspace .quick-chips {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .workspace .chip {
+        max-width: 100%;
+        white-space: normal;
+        text-align: left;
+        line-height: 1.3;
+    }
+
+    .workspace #chatbox {
+        min-width: 0;
+        max-width: 100%;
+        overflow-x: hidden;
+    }
+
+    .workspace .msg,
+    .workspace .msg code {
+        max-width: 100%;
+        overflow-wrap: break-word;
+        word-break: break-word;
+    }
+
+    .workspace .controls {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .workspace #textInput {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .workspace .profile-grid {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .workspace .profile-cell {
+        min-width: 0;
+        max-width: 100%;
+        overflow-wrap: break-word;
+        word-break: break-word;
+    }
+
+    .workspace .lot-selector-box {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .workspace .lot-select {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .workspace .export-bar-grid {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .workspace .export-bar-grid .btn {
+        min-width: 0;
+        max-width: 100%;
+        white-space: normal;
+    }
+
+    /* Блок графіків у нижній картці .workspace */
+    .workspace > section:last-child > .card:last-child > div:not(.card-header) {
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) !important;
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .workspace > section:last-child > .card:last-child > div:not(.card-header) > div,
+    .workspace > section:last-child > .card:last-child > div:not(.card-header) > div > div {
+        min-width: 0;
+        max-width: 100%;
+        position: relative;
+    }
+
+    .workspace > section:last-child > .card:last-child canvas {
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 768px) {
+    .workspace > section:last-child > .card:last-child > div:not(.card-header) {
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 16px !important;
+    }
+}
+
+@media (max-width: 640px) {
+    .workspace .card {
+        padding: 16px;
+    }
+
+    .workspace .controls {
+        flex-direction: column;
+    }
+
+    .workspace #textInput {
+        flex: none;
+        width: 100%;
+    }
+
+    .workspace .controls .btn {
+        width: 100%;
+    }
+
+    .workspace .profile-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .workspace .profile-cell.full-width {
+        grid-column: span 1;
+    }
+
+    .workspace .export-bar-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
