@@ -433,6 +433,100 @@ document.addEventListener("DOMContentLoaded", () => {
     let calcState = {};
     let compareChart = null;
 
+    // Підключення спарсених баз аграрних юросіб (2 500 + стиснена база 50 000 у data/agro_registry_50k.json.gz)
+    const EXPANDED_AGRO_INDEX = new Map();
+    let expandedRegistryCount = Object.keys(LOCAL_AGRO_COMPANIES).length;
+
+    function normalizeRegistryEntry(item) {
+        if (!item) return null;
+        const edrpou = String(item.edrpou || "").trim();
+        const kvedStr = String(item.kved || "01.11 Вирощування зернових і насіння олійних культур");
+        const companyName = String(item.company_name || `АГРОПІДПРИЄМСТВО (ЄДРПОУ ${edrpou})`);
+        const isBudget = Boolean(
+            item.is_budget_institution ||
+            kvedStr.startsWith("72.") ||
+            companyName.toUpperCase().includes("НААН")
+        );
+        const landNote = item.land_ha ? `, ${item.land_ha} га` : "";
+        return {
+            edrpou,
+            company_name: companyName,
+            kved: kvedStr,
+            region: String(item.region || "Україна (50-км кластерна зона)"),
+            activity_type: String(
+                item.activity_type ||
+                (kvedStr.startsWith("10.")
+                    ? "Капсула ІІІ (Вихід Б) • Завод глибокої переробки"
+                    : "Капсула ІІ • Фермерський пул СН-1 та Сидерація")
+            ),
+            own_contribution_percent: String(
+                item.own_contribution_percent ||
+                (isBudget
+                    ? "25% (ОІВ та селекційна база)"
+                    : kvedStr.startsWith("10.")
+                        ? "35% (Виробничі лінії переробки)"
+                        : `30% (Агровиробничі ресурси${landNote})`)
+            ),
+            investment_focus: String(
+                item.investment_focus ||
+                (kvedStr.startsWith("10.")
+                    ? "Глибока переробка олійних культур у 50-км зоні (експорт ЄС)"
+                    : "Контрактація посівів сорту «Біла Принцеса» та сидерація у 50-км зоні")
+            ),
+            is_budget_institution: isBudget
+        };
+    }
+
+    function indexRegistryArray(arr) {
+        if (!Array.isArray(arr)) return;
+        for (let i = 0; i < arr.length; i++) {
+            const item = arr[i];
+            if (!item || !item.edrpou) continue;
+            const code = String(item.edrpou).trim();
+            if (!/^\d{8}$/.test(code)) continue;
+            if (!LOCAL_AGRO_COMPANIES[code] && !EXPANDED_AGRO_INDEX.has(code)) {
+                EXPANDED_AGRO_INDEX.set(code, item);
+            }
+        }
+        expandedRegistryCount = Object.keys(LOCAL_AGRO_COMPANIES).length + EXPANDED_AGRO_INDEX.size;
+        const isBotMode = window.location.hostname.includes('agrocluster-bot') || window.location.search.includes('mode=bot');
+        const badge = document.getElementById('sysHealthBadge');
+        if (badge && !isBotMode) {
+            badge.textContent = `Firebase Hosting • Реєстр ${expandedRegistryCount.toLocaleString('uk-UA')} АПК`;
+        }
+    }
+
+    async function loadCatalog2500() {
+        try {
+            const resp = await fetch('agro_registry_catalog.json');
+            if (!resp.ok) return;
+            const arr = await resp.json();
+            indexRegistryArray(arr);
+        } catch (e) {}
+    }
+
+    async function loadRegistry50k() {
+        try {
+            const resp = await fetch('data/agro_registry_50k.json.gz');
+            if (!resp.ok) return;
+            const buf = await resp.arrayBuffer();
+            const bytes = new Uint8Array(buf);
+            let arr = null;
+            if (bytes.length >= 2 && bytes[0] === 0x1f && bytes[1] === 0x8b) {
+                if (typeof DecompressionStream !== 'undefined') {
+                    const stream = new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
+                    arr = await new Response(stream).json();
+                }
+            } else {
+                arr = JSON.parse(new TextDecoder().decode(buf));
+            }
+            indexRegistryArray(arr);
+        } catch (e) {}
+    }
+
+    const catalogReadyPromise = loadCatalog2500();
+    const full50kReadyPromise = catalogReadyPromise.then(loadRegistry50k);
+
     function resolveGrantOperatorClient(prof) {
         if (prof.is_budget_institution) {
             return {
@@ -795,6 +889,29 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
+        // 2b. Перевірка у підключеній спарсеній базі (2 500 + 50 000 аграріїв)
+        if (code) {
+            if (!EXPANDED_AGRO_INDEX.has(code)) {
+                await Promise.race([full50kReadyPromise, new Promise(r => setTimeout(r, 3000))]);
+            }
+            if (EXPANDED_AGRO_INDEX.has(code)) {
+                const comp = normalizeRegistryEntry(EXPANDED_AGRO_INDEX.get(code));
+                updateProfileUI(comp);
+                const op = resolveGrantOperatorClient(comp);
+                logAction('EDRPOU_AGRO_VERIFIED_DB', `ЄДРПОУ ${code}: ${comp.company_name}`);
+                addChatMsg(
+                    'Координатор Драфту ІІБ',
+                    `✅ <strong>Верифіковано аграрного суб'єкта:</strong> ${comp.company_name} (ЄДРПОУ ${comp.edrpou}).<br>` +
+                    `• <strong>Галузевий КВЕД:</strong> ${comp.kved}<br>` +
+                    `• <strong>Регіон:</strong> ${comp.region}<br>` +
+                    `• <strong>Капсула у Драфті ІІБ:</strong> ${comp.activity_type}<br>` +
+                    `• <strong>Оператор подачі на грант/інвестиції:</strong> ${op.operator_name}<br>` +
+                    `• <strong>Джерело:</strong> спарсена база АПК (${expandedRegistryCount.toLocaleString('uk-UA')} юросіб)`
+                );
+                return;
+            }
+        }
+
         // 3. Якщо є 8-значний код, звертаємося до серверного парсера /api/edrpou/{code} або валідуємо КВЕД
         if (code) {
             if (BACKEND_URL) {
@@ -849,6 +966,62 @@ document.addEventListener("DOMContentLoaded", () => {
                 `✅ <strong>Верифіковано нового агропартнера (ЄДРПОУ ${code}, КВЕД ${kvedCode}):</strong> включено до 50-км зони кластеру «Біла Принцеса».`
             );
             return;
+        }
+
+        // 2c. Пошук за назвою підприємства (якщо 8-значний код не вказано)
+        const genericChatPattern = /^(привіт|вітаю|добрий|доброго|hello|hi|допомог|тест)\b|\b\d+\s*(га|гектар|%|т\b|тонн|грн|євро|eur)\b/i;
+        const genericWordsOnly = new Set([
+            "фермер", "аграрій", "аграрії", "переробка", "гірчиця", "сидерат",
+            "кластер", "грант", "гранти", "драфт", "маржа", "роялті", "насіння",
+            "біла принцеса", "олія", "порошок", "шрот", "еліта", "супереліта"
+        ]);
+        if (!code && clean.length >= 5 && !genericChatPattern.test(clean) && !genericWordsOnly.has(clean.toLowerCase())) {
+            await Promise.race([catalogReadyPromise, new Promise(r => setTimeout(r, 1500))]);
+            const q = clean.toLowerCase();
+            let firstMatch = null;
+            let fromExpanded = false;
+            let matchCount = 0;
+
+            const localList = Object.values(LOCAL_AGRO_COMPANIES);
+            for (let i = 0; i < localList.length; i++) {
+                const entry = localList[i];
+                if (entry && entry.company_name && entry.company_name.toLowerCase().includes(q)) {
+                    if (!firstMatch) {
+                        firstMatch = entry;
+                        fromExpanded = false;
+                    }
+                    matchCount++;
+                }
+            }
+            for (const entry of EXPANDED_AGRO_INDEX.values()) {
+                if (entry && entry.company_name && entry.company_name.toLowerCase().includes(q)) {
+                    if (!firstMatch) {
+                        firstMatch = entry;
+                        fromExpanded = true;
+                    }
+                    matchCount++;
+                }
+            }
+
+            if (firstMatch) {
+                const comp = fromExpanded ? normalizeRegistryEntry(firstMatch) : firstMatch;
+                updateProfileUI(comp);
+                const op = resolveGrantOperatorClient(comp);
+                logAction('NAME_AGRO_VERIFIED_DB', `Пошук "${clean}": ЄДРПОУ ${comp.edrpou} (${comp.company_name})`);
+                const extraNote = matchCount > 1
+                    ? `<br>• <strong>Додатково:</strong> Знайдено ще ${matchCount - 1} підприємств за цим запитом`
+                    : '';
+                addChatMsg(
+                    'Координатор Драфту ІІБ',
+                    `✅ <strong>Знайдено аграрного суб'єкта:</strong> ${comp.company_name} (ЄДРПОУ ${comp.edrpou}).<br>` +
+                    `• <strong>Галузевий КВЕД:</strong> ${comp.kved}<br>` +
+                    `• <strong>Регіон:</strong> ${comp.region}<br>` +
+                    `• <strong>Капсула у Драфті ІІБ:</strong> ${comp.activity_type}<br>` +
+                    `• <strong>Оператор подачі на грант/інвестиції:</strong> ${op.operator_name}` +
+                    extraNote
+                );
+                return;
+            }
         }
 
         logAction('CHAT_QUERY', clean);
