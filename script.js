@@ -969,7 +969,13 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         // 2c. Пошук за назвою підприємства (якщо 8-значний код не вказано)
-        if (!code && clean.length >= 4) {
+        const genericChatPattern = /^(привіт|вітаю|добрий|доброго|hello|hi|допомог|тест)\b|\b\d+\s*(га|гектар|%|т\b|тонн|грн|євро|eur)\b/i;
+        const genericWordsOnly = new Set([
+            "фермер", "аграрій", "аграрії", "переробка", "гірчиця", "сидерат",
+            "кластер", "грант", "гранти", "драфт", "маржа", "роялті", "насіння",
+            "біла принцеса", "олія", "порошок", "шрот", "еліта", "супереліта"
+        ]);
+        if (!code && clean.length >= 5 && !genericChatPattern.test(clean) && !genericWordsOnly.has(clean.toLowerCase())) {
             await Promise.race([catalogReadyPromise, new Promise(r => setTimeout(r, 1500))]);
             const q = clean.toLowerCase();
             let firstMatch = null;
