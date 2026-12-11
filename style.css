@@ -409,31 +409,36 @@ input[type="range"] { width: 100%; accent-color: var(--accent-green); cursor: po
 }
 
 /* ==========================================================================
- * Мобільна адаптація секції 3 (.workspace: парсер ЄДРПОУ, паспорт, графіки)
- * Ізольовано тільки в межах .workspace та <= 960px (десктоп і admin.html не змінюються)
+ * Адаптивна верстка для планшетів (<= 1180px) і телефонів (<= 640px)
+ * Ізольовано тільки в межах index.html (десктоп >= 1200px і admin.html не змінюються)
  * ========================================================================== */
-@media (max-width: 960px) {
+@media (max-width: 1180px) {
     .workspace {
-        grid-template-columns: minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+        gap: 16px;
         width: 100%;
     }
 
     .workspace > section,
     .workspace .card,
-    .workspace .card-header > div {
+    .workspace .card-header > div,
+    .workspace .quick-chips,
+    .workspace #chatbox,
+    .workspace .controls,
+    .workspace #textInput,
+    .workspace .profile-cell,
+    .workspace .lot-selector-box {
         min-width: 0;
         max-width: 100%;
     }
 
     .workspace .card-title,
-    .workspace .card-subtitle {
+    .workspace .card-subtitle,
+    .workspace .msg,
+    .workspace .msg code,
+    .workspace .profile-cell {
         overflow-wrap: break-word;
         word-break: break-word;
-    }
-
-    .workspace .quick-chips {
-        min-width: 0;
-        max-width: 100%;
     }
 
     .workspace .chip {
@@ -444,42 +449,22 @@ input[type="range"] { width: 100%; accent-color: var(--accent-green); cursor: po
     }
 
     .workspace #chatbox {
-        min-width: 0;
-        max-width: 100%;
         overflow-x: hidden;
     }
 
-    .workspace .msg,
-    .workspace .msg code {
-        max-width: 100%;
-        overflow-wrap: break-word;
-        word-break: break-word;
-    }
-
-    .workspace .controls {
-        min-width: 0;
+    .workspace .msg {
         max-width: 100%;
     }
 
-    .workspace #textInput {
-        min-width: 0;
-        max-width: 100%;
-    }
-
-    .workspace .profile-grid {
+    .workspace .profile-grid,
+    .workspace .export-bar-grid {
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     }
 
-    .workspace .profile-cell {
+    .workspace .export-bar-grid .btn {
         min-width: 0;
         max-width: 100%;
-        overflow-wrap: break-word;
-        word-break: break-word;
-    }
-
-    .workspace .lot-selector-box {
-        min-width: 0;
-        max-width: 100%;
+        white-space: normal;
     }
 
     .workspace .lot-select {
@@ -491,17 +476,6 @@ input[type="range"] { width: 100%; accent-color: var(--accent-green); cursor: po
         text-overflow: ellipsis;
     }
 
-    .workspace .export-bar-grid {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    }
-
-    .workspace .export-bar-grid .btn {
-        min-width: 0;
-        max-width: 100%;
-        white-space: normal;
-    }
-
-    /* Блок графіків у нижній картці .workspace */
     .workspace > section:last-child > .card:last-child > div:not(.card-header) {
         grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) !important;
         min-width: 0;
@@ -518,51 +492,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent-green); cursor: po
     .workspace > section:last-child > .card:last-child canvas {
         max-width: 100%;
     }
-}
 
-@media (max-width: 768px) {
-    .workspace > section:last-child > .card:last-child > div:not(.card-header) {
-        grid-template-columns: minmax(0, 1fr) !important;
-        gap: 16px !important;
-    }
-}
-
-@media (max-width: 640px) {
-    .workspace .card {
-        padding: 16px;
-    }
-
-    .workspace .controls {
-        flex-direction: column;
-    }
-
-    .workspace #textInput {
-        flex: none;
-        width: 100%;
-    }
-
-    .workspace .controls .btn {
-        width: 100%;
-    }
-
-    .workspace .profile-grid {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    .workspace .profile-cell.full-width {
-        grid-column: span 1;
-    }
-
-    .workspace .export-bar-grid {
-        grid-template-columns: minmax(0, 1fr);
-    }
-}
-
-/* ==========================================================================
- * Мобільна адаптація блоків 1-2 (.container-wide), селектора WL та модального вікна
- * Ізольовано тільки для index.html та <= 960px (десктоп і admin.html не змінюються)
- * ========================================================================== */
-@media (max-width: 960px) {
     .container-wide {
         width: 100%;
     }
@@ -583,14 +513,9 @@ input[type="range"] { width: 100%; accent-color: var(--accent-green); cursor: po
         word-break: break-word;
     }
 
-    .container-wide .iib-pillars,
-    .container-wide .stage-grid,
-    .container-wide .benefit-grid {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    }
-
     .container-wide .calc-grid {
-        grid-template-columns: minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.28fr);
+        gap: 16px;
     }
 
     .container-wide .slider-header {
@@ -618,8 +543,29 @@ input[type="range"] { width: 100%; accent-color: var(--accent-green); cursor: po
     }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1100px) {
     .container-wide .kpi-row {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .workspace > section:last-child > .card:last-child > div:not(.card-header) {
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 16px !important;
+    }
+}
+
+@media (max-width: 960px) {
+    .workspace {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .container-wide .calc-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .container-wide .iib-pillars,
+    .container-wide .stage-grid,
+    .container-wide .benefit-grid {
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     }
 }
@@ -630,15 +576,41 @@ input[type="range"] { width: 100%; accent-color: var(--accent-green); cursor: po
         max-width: 100%;
     }
 
-    .container-wide .card {
-        padding: 16px;
+    .container-wide,
+    .workspace {
+        padding-left: 12px;
+        padding-right: 12px;
     }
 
+    .container-wide .card,
+    .workspace .card {
+        padding: 14px;
+    }
+
+    .workspace .controls {
+        flex-direction: column;
+    }
+
+    .workspace #textInput {
+        flex: none;
+        width: 100%;
+    }
+
+    .workspace .controls .btn {
+        width: 100%;
+    }
+
+    .workspace .profile-grid,
+    .workspace .export-bar-grid,
     .container-wide .iib-pillars,
     .container-wide .stage-grid,
     .container-wide .benefit-grid,
     .container-wide .market-grid {
         grid-template-columns: minmax(0, 1fr);
+    }
+
+    .workspace .profile-cell.full-width {
+        grid-column: span 1;
     }
 
     .container-wide .calc-table th,
@@ -662,5 +634,6 @@ input[type="range"] { width: 100%; accent-color: var(--accent-green); cursor: po
         align-items: stretch !important;
     }
 }
+
 
 
